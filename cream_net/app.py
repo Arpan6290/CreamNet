@@ -76,7 +76,7 @@ def _ensure_checkpoint(config_path):
     return str(ckpt_path)
 
 
-@st.cache_resource(show_spinner="Loading LANTERN model...")
+@st.cache_resource(show_spinner="Loading CreamNet model...")
 def get_cached_model(config_path):
     ckpt_path = _ensure_checkpoint(config_path)
     cfg = load_config(config_path)
@@ -245,7 +245,7 @@ def plot_parity(true, pred, xlabel, ylabel, title, dpi=200):
 # ---------------------------------------------------------------------------
 def evaluate_dataset(h5_path, num_molecules, progress_bar=None):
     """
-    Run LANTERN on every molecule in the HDF5 file, compute pooled
+    Run CreamNet on every molecule in the HDF5 file, compute pooled
     RMSE / MAE / R^2, and build parity plots.
 
     Returns (rows, failed_count, plots) where plots maps a name to PNG bytes.
@@ -342,21 +342,22 @@ def evaluate_dataset(h5_path, num_molecules, progress_bar=None):
             charges_p,
             "Reference atomic charge",
             "Predicted atomic charge",
-            "LANTERN atomic charge",
+            "CreamNet atomic charge",
         ),
         "Dipole magnitude": plot_parity(
             mag_t,
             mag_p,
             "Reference dipole magnitude (D)",
             "Predicted dipole magnitude (D)",
-            "LANTERN dipole magnitude",
+            "CreamNet dipole magnitude",
         ),
         "Mayer bond order": plot_parity(
             mbo_t,
             mbo_p,
             "Reference Mayer bond order",
             "Predicted Mayer bond order",
-            "LANTERN Mayer bond order",
+            "CreamNet Mayer bond order",
+            #"changed a simple thing"
         ),
     }
 
@@ -488,7 +489,7 @@ def clear_results():
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
-st.title("LANTERN")
+st.title("CreamNet")
 
 st.caption("Lanthanide Molecular Property Prediction")
 
@@ -589,7 +590,7 @@ if uploaded_file is not None:
 
         if predict_clicked:
 
-            with st.spinner("Running LANTERN..."):
+            with st.spinner("Running CreamNet..."):
 
                 graph, sample = h5_to_graph(
                     h5_path=str(h5_path),
@@ -745,7 +746,7 @@ if uploaded_file is not None:
 
                 else:
 
-                    st.info("Click 'Predict Properties' to run LANTERN.")
+                    st.info("Click 'Predict Properties' to run CreamNet.")
 
     except Exception as e:
 
