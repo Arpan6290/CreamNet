@@ -1,0 +1,146 @@
+data:
+  selected_dataset: all
+  # Options: lnqm, tmqm, ddec4, all
+
+  datasets:
+
+    lnqm:
+      path: "/data/arpan/datasets/lnqm.h5"
+      convert_bohr: true
+      properties:
+        id: uid
+        coordinates: coord
+        atomic_numbers: numbers
+        charges: hirshfeld_charges
+        bond_orders: mayer_bo
+        dipole: dipole_tot
+        total_charge: charge
+
+    tmqm:
+      path: "/data/arpan/datasets/tmqm.h5"
+      convert_bohr: false
+      properties:
+        id: csd_code
+        coordinates: coord
+        atomic_numbers: numbers
+        charges: natural_charges_TPSSh
+        bond_orders: wiberg_bo
+        dipole:
+        total_charge: charge
+
+    ddec4:
+      path: "/data/arpan/datasets/ddec4.h5"
+      convert_bohr: false
+      properties:
+        id: uid
+        coordinates: coord
+        atomic_numbers: numbers
+        charges: ddec4_charges
+        bond_orders: mayer_bo
+        dipole:
+        total_charge: charge
+
+  splits:
+
+    lnqm:
+      train_file: "/data/arpan/datasets/lnqm/train_dataset.pt"
+      val_file: "/data/arpan/datasets/lnqm/val_dataset.pt"
+      test_file: "/data/arpan/datasets/lnqm/test_dataset.pt"
+
+    tmqm:
+      train_file: "/data/arpan/datasets/tmqm/train_dataset.pt"
+      val_file: "/data/arpan/datasets/tmqm/val_dataset.pt"
+      test_file: "/data/arpan/datasets/tmqm/test_dataset.pt"
+
+    ddec4:
+      train_file: "/data/arpan/datasets/ddec4/train_dataset.pt"
+      val_file: "/data/arpan/datasets/ddec4/val_dataset.pt"
+      test_file: "/data/arpan/datasets/ddec4/test_dataset.pt"
+
+    all:
+      train_file: "/data/arpan/datasets/extended/train_dataset.pt"
+      val_file: "/data/arpan/datasets/extended/val_dataset.pt"
+      test_file: "/data/arpan/datasets/extended/test_dataset.pt"
+
+  val_frac: 0.05
+  test_frac: 0.05
+
+
+model:
+  num_node_features:
+    lnqm: 9
+    tmqm: 7
+    ddec4: 9
+    all: 9
+  # num_node_features:
+  #   lnqm: 26    # 22 common + 4  (is_ln, ox_state, f_occ, J)
+  #   tmqm: 24    # 22 common + 2  (is_tm, atomic_valence)
+  #   ddec4: 63   # 22 common + 41 (RDKit-derived one-hots etc.)
+  #   all: 22     # common features only
+
+  num_edge_features: 5
+  num_layers: 2
+  lmax: 3
+  irreps_hidden: "128x0e + 64x1o + 32x2e + 32x3o"
+  add_en_vector_bias: true
+  use_ln_mask: false
+
+
+training:
+  batch_size: 64
+  lr: 0.001
+  epochs: 100
+  early_stopping_patience: 30
+  lr_factor: 0.5
+  lr_patience: 10
+  lr_min: 1.0e-6
+
+  lnqm:
+    save_model_path: "/data/arpan/PropertyPrediction/lnqm/best_model.pt"
+
+  tmqm:
+    save_model_path: "/data/arpan/PropertyPrediction/tmqm/best_model.pt"
+
+  ddec4:
+    save_model_path: "/data/arpan/PropertyPrediction/ddec4/best_model.pt"
+
+  all:
+    # save_model_path: "/data/arpan/PropertyPrediction/all/mace/best_mace_model.pt"
+    
+    save_model_path: "checkpoints/best.pt"
+
+
+paths:
+  outdir: "/data/arpan/Unified/visualisation"
+
+
+shap:
+  checkpoint: "checkpoints/best.pt"
+  num_background: 200
+  num_samples: 1000
+  
+
+
+GRADCAM:
+  num_graphs: 5
+
+
+schnet:
+  seed: 42
+  task: all
+  hidden_channels: 64
+  num_filters: 64
+  num_interactions: 6
+  num_gaussians: 200
+  cutoff: 5.0
+  max_num_neighbors: 128
+  batch_size: 32
+  lr: 0.001
+  epochs: 50
+  train_file: "/data/arpan/datasets/schnet_train.pt"
+  val_file: "/data/arpan/datasets/schnet_val.pt"
+  test_file: "/data/arpan/datasets/schnet_test.pt"
+  charge_checkpoint: "/data/arpan/PropertyPrediction/schnet_charge_best.pt"
+  dipole_checkpoint: "/data/arpan/PropertyPrediction/schnet_dipole_best.pt"
+  mbo_checkpoint: "/data/arpan/PropertyPrediction/schnet_mbo_best.pt"
+  outdir: "/data/arpan/PropertyPrediction/schnet"
